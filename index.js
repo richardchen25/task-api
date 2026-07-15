@@ -1,8 +1,11 @@
 const express = require('express');
+const swaggerUi = require('swagger-ui-express');
+const openapiDoc = require('./openapi.json');
 
 const app = express();
 const port = process.env.PORT || 3000;
 app.use(express.json());
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapiDoc));
 const tasks = [
   { id: 1, title: "Do homework", done:  true},
   { id: 2, title: "Study for tests", done: false},

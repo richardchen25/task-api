@@ -2,6 +2,7 @@ const express = require('express');
 
 const app = express();
 const port = process.env.PORT || 3000;
+app.use(express.json());
 const tasks = [
   { id: 1, title: "Do homework", done:  true},
   { id: 2, title: "Study for tests", done: false},
@@ -26,6 +27,16 @@ app.get('/tasks/:id', (req, res) => {
     return res.status(404).json({ error: `Task ${id} not found` });
   }
   res.json(task);
+});
+
+app.post('/tasks', (req, res) => {
+  const title = req.body.title;
+  if (!title) {
+    return res.status(400).json({ error: 'title is required' });
+  }
+  const newTask = { id: tasks.length + 1, title: title, done: false };
+  tasks.push(newTask);
+  res.status(201).json(newTask);
 });
 
 app.listen(port, () => {

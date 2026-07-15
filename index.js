@@ -39,6 +39,34 @@ app.post('/tasks', (req, res) => {
   res.status(201).json(newTask);
 });
 
+app.put('/tasks/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const task = tasks.find(t => t.id === id);
+  if (!task) {
+    return res.status(404).json({ error: `Task ${id} not found` });
+  }
+  if (!req.body.title && req.body.done === undefined) {
+    return res.status(400).json({ error: 'title or done is required' });
+  }
+  if (req.body.title) {
+    task.title = req.body.title;
+  }
+  if (req.body.done !== undefined) {
+    task.done = req.body.done;
+  }
+  res.json(task);
+});
+
+app.delete('/tasks/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const index = tasks.findIndex(t => t.id === id);
+  if (index === -1) {
+    return res.status(404).json({ error: `Task ${id} not found` });
+  }
+  tasks.splice(index, 1);
+  res.status(204).send();
+});
+
 app.listen(port, () => {
   console.log(`Server listening on port ${port}`);
 });

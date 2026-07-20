@@ -1,6 +1,8 @@
 const express = require('express');
 const swaggerUi = require('swagger-ui-express');
 const openapiDoc = require('./openapi.json');
+const Database = require('better-sqlite3');
+const db = new Database('tasks.db');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -11,6 +13,26 @@ const tasks = [
   { id: 2, title: "Study for tests", done: false},
   { id: 3, title: "Research", done: true}
 ];
+db.exec(`
+  CREATE TABLE IF NOT EXISTS tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0
+  )
+`);
+
+const count = db.prepare('SELECT COUNT(*) AS n FROM tasks').get().n;
+
+if (count === 0) {
+  const insert = db.prepare('INSERT INTO tasks (title, done) VALUES (?, ?)');
+  insert.run("Do homework", 1);
+  insert.run("Study for tests", 0);
+  insert.run("Research", 1);
+}
+
+console.log(db.prepare('SELECT * FROM tasks').all());
+
+
 app.get('/', (req, res) => {
   res.json({ name: 'Task API', version: '1.0', endpoints: ['/tasks'] });
 });

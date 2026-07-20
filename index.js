@@ -30,9 +30,6 @@ if (count === 0) {
   insert.run("Research", 1);
 }
 
-console.log(db.prepare('SELECT * FROM tasks').all());
-
-
 app.get('/', (req, res) => {
   res.json({ name: 'Task API', version: '1.0', endpoints: ['/tasks'] });
 });

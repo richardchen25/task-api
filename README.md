@@ -30,6 +30,14 @@ Server runs at http://localhost:3000. Docs live at /docs.
 ```
 
    Marked every task complete. `GET /tasks` reflected it immediately, with no server restart.
+## Postgres + Docker
+
+**Storage swap:** I replaced the SQLite repository with `repository.postgres.js`, and it implements the same five functions (`getAll`, `getById`, `create`, `update`, `remove`). Routes kept the same structure, validation, and status codes. One thing did change: the handlers became `async` and the repo calls gained `await`, because network queries aren't synchronous the way SQLite file reads are.
+
+**Running it:** `docker compose up` starts the app and database together. `DATABASE_URL` comes from `.env`, which is gitignored, and I committed `.env.example` so anyone cloning the repo knows what's needed. One thing to note: the host is `localhost` when I run `node index.js` directly on my Mac, but `db` when running inside the container, because Docker resolves service names on its own internal network.
+
+**Persistence proof**, verbatim: created two rows, ran `docker compose down`, ran `docker compose ps -a` and saw no containers, confirming they were destroyed, ran `docker compose up -d`, then `curl /tasks` returned both rows, with task 1 still marked done. They survived because the named volume `pgdata` outlives the container.
+
 ## Endpoints
 
 | Method | Path | Description | Status codes |

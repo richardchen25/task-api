@@ -42,16 +42,18 @@ app.get('/health', (req, res) => {
 });
 
 app.get('/tasks', (req, res) => {
+  const rows = db.prepare('SELECT * FROM tasks').all();
+  const tasks = rows.map(r => ({ id: r.id, title: r.title, done: Boolean(r.done) }));
   res.json(tasks);
 });
 
 app.get('/tasks/:id', (req, res) => {
   const id = Number(req.params.id);
-  const task = tasks.find(t => t.id === id);
+  const task = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
   if (!task) {
     return res.status(404).json({ error: `Task ${id} not found` });
   }
-  res.json(task);
+  res.json({ id: task.id, title: task.title, done: Boolean(task.done) });
 });
 
 app.post('/tasks', (req, res) => {
@@ -59,9 +61,8 @@ app.post('/tasks', (req, res) => {
   if (!title) {
     return res.status(400).json({ error: 'title is required' });
   }
-  const newTask = { id: tasks.length + 1, title: title, done: false };
-  tasks.push(newTask);
-  res.status(201).json(newTask);
+  const info = db.prepare('INSERT INTO tasks (title, done) VALUES (?, ?)').run(title, 0);
+  res.status(201).json({ id: info.lastInsertRowid, title: title, done: false });
 });
 
 app.put('/tasks/:id', (req, res) => {

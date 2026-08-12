@@ -4,7 +4,7 @@ const swaggerUi = require('swagger-ui-express');
 const openapiDoc = require('./openapi.json');
 const repo = require('./repository.postgres');
 const { InputSchema, OutputSchema } = require('./src/llm/schema');
-const { classify } = require('./src/llm/client');
+const { classifyWithRepair, quarantine, PROMPT_VERSION } = require('./src/llm/client');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -75,8 +75,20 @@ app.post('/classify', async (req, res) => {
     return res.json({ category: 'bug', urgency: 'normal', confidence: 0.9, reason: 'Stub response.' });
   }
 
-  const raw = await classify(parsed.data.text);
-  res.json({ raw: raw });
+  const result = await classifyWithRepair(parsed.data.text);
+
+  if (!result.ok) {
+    quarantine({
+      at: new Date().toISOString(),
+      prompt_version: PROMPT_VERSION,
+      input: parsed.data.text,
+      raw_output: result.raw,
+      error: result.error
+    });
+    return res.status(422).json({ error: 'Could not produce a valid classification' });
+  }
+
+  res.json(result.data);
 });
 
 app.listen(port, () => {

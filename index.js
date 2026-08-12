@@ -3,6 +3,7 @@ const express = require('express');
 const swaggerUi = require('swagger-ui-express');
 const openapiDoc = require('./openapi.json');
 const repo = require('./repository.postgres');
+const { InputSchema, OutputSchema } = require('./src/llm/schema');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -60,6 +61,20 @@ app.delete('/tasks/:id', async (req, res) => {
     return res.status(404).json({ error: `Task ${id} not found` });
   }
   res.status(204).send();
+});
+
+app.post('/classify', async (req, res) => {
+  const parsed = InputSchema.safeParse(req.body);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return res.status(400).json({ error: `${issue.path.join('.')}: ${issue.message}` });
+  }
+
+  if (process.env.LLM_STUB === '1') {
+    return res.json({ category: 'bug', urgency: 'normal', confidence: 0.9, reason: 'Stub response.' });
+  }
+
+  res.status(501).json({ error: 'Not implemented yet' });
 });
 
 app.listen(port, () => {

@@ -61,6 +61,34 @@ Content-Type: application/json; charset=utf-8
 {"id":4,"title":"Buy groceries","done":false}
 ```
 
+## POST /classify
+
+Run the server with `LLM_STUB=1 node index.js` to get the stub response instead of a model call.
+
+**Valid — passes `InputSchema`, returns 200:**
+
+```
+curl -i -X POST http://localhost:3000/classify -H "Content-Type: application/json" -d '{"text":"Login button does nothing on Safari"}'
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"category":"bug","urgency":"normal","confidence":0.9,"reason":"Stub response."}
+```
+
+**Broken — `text` is empty, so it fails `min(1)` and returns 400:**
+
+```
+curl -i -X POST http://localhost:3000/classify -H "Content-Type: application/json" -d '{"text":""}'
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+
+{"error":"text: <Zod's message for the failed rule>"}
+```
+
+The 400 body names the offending field, because it is built from `parsed.error.issues[0].path.join('.')` plus that issue's `.message`. Validation runs before the stub check, so a rejected request never reaches a model call.
+
 ## Swagger UI
 
 ![Swagger UI](./swagger.png)

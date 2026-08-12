@@ -4,6 +4,7 @@ const swaggerUi = require('swagger-ui-express');
 const openapiDoc = require('./openapi.json');
 const repo = require('./repository.postgres');
 const { InputSchema, OutputSchema } = require('./src/llm/schema');
+const { classify } = require('./src/llm/client');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -74,7 +75,8 @@ app.post('/classify', async (req, res) => {
     return res.json({ category: 'bug', urgency: 'normal', confidence: 0.9, reason: 'Stub response.' });
   }
 
-  res.status(501).json({ error: 'Not implemented yet' });
+  const raw = await classify(parsed.data.text);
+  res.json({ raw: raw });
 });
 
 app.listen(port, () => {

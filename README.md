@@ -89,6 +89,10 @@ Content-Type: application/json; charset=utf-8
 
 The 400 body names the offending field, because it is built from `parsed.error.issues[0].path.join('.')` plus that issue's `.message`. Validation runs before the stub check, so a rejected request never reaches a model call.
 
+**Retries:** the SDK's own retries are off (`maxRetries: 0`) and the retry loop in `src/llm/client.js` is the only one in play, so the attempt count and the backoff are visible in one place instead of being multiplied by a second layer I don't control.
+
+**Kill switch:** `LLM_ENABLED=false` returns 503, not a deterministic fallback object. A fallback would mean every task silently gets the same label while looking like a real answer; a 503 tells the caller the feature is off so it can retry later, and keeps wrong labels out of the task list.
+
 ## Swagger UI
 
 ![Swagger UI](./swagger.png)

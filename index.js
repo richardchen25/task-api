@@ -65,6 +65,10 @@ app.delete('/tasks/:id', async (req, res) => {
 });
 
 app.post('/classify', async (req, res) => {
+  if (process.env.LLM_ENABLED === 'false') {
+    return res.status(503).json({ error: 'Classification is temporarily disabled' });
+  }
+
   const parsed = InputSchema.safeParse(req.body);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
@@ -75,7 +79,16 @@ app.post('/classify', async (req, res) => {
     return res.json({ category: 'bug', urgency: 'normal', confidence: 0.9, reason: 'Stub response.' });
   }
 
-  const result = await classifyWithRepair(parsed.data.text);
+  let result;
+  try {
+    result = await classifyWithRepair(parsed.data.text);
+  } catch (err) {
+    if (err.name === 'APIConnectionTimeoutError') {
+      return res.status(504).json({ error: 'The model took too long to respond' });
+    }
+    console.error(JSON.stringify({ event: 'llm_error', status: err.status, message: err.message }));
+    return res.status(502).json({ error: 'Classification service unavailable' });
+  }
 
   if (!result.ok) {
     quarantine({

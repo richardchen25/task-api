@@ -1,0 +1,10 @@
+[
+  { "text": "login page 500s after the auth deploy, users cannot sign in", "expected_category": "bug" },
+  { "text": "task list still shows the old count after a delete until you hard refresh", "expected_category": "bug" },
+  { "text": "add dark mode to the settings page", "expected_category": "feature" },
+  { "text": "let users export their task list as a CSV file", "expected_category": "feature" },
+  { "text": "bump express to v5 and update the lockfile", "expected_category": "chore" },
+  { "text": "the README still describes SQLite, update it for the Postgres setup", "expected_category": "docs" },
+  { "text": "maybe we should look into the thing we discussed", "expected_category": "other" },
+  { "text": "test", "expected_category": "other" }
+]

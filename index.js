@@ -3,7 +3,7 @@ const express = require('express');
 const swaggerUi = require('swagger-ui-express');
 const openapiDoc = require('./openapi.json');
 const repo = require('./repository.postgres');
-const { InputSchema, OutputSchema } = require('./src/llm/schema');
+const { InputSchema } = require('./src/llm/schema');
 const { classifyWithRepair, quarantine, PROMPT_VERSION } = require('./src/llm/client');
 
 const app = express();
